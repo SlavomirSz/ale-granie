@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ale-granie</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f5f6f7; --surface: #ffffff; --text: #17191c;
+    --line: #d9dce1; --accent: #1f5fd0;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15171a; --surface: #1d2024; --text: #eceef1;
+      --line: #32363d; --accent: #82aaff;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 1.0625rem/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 44rem; margin: 0 auto; padding: 3rem 1.25rem; }
+  h1 {
+    margin: 0 0 2rem;
+    font-size: clamp(2.25rem, 9vw, 3.5rem);
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+  }
+  ul {
+    list-style: none; margin: 0; padding: 0;
+    display: grid; gap: .625rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  }
+  li { display: flex; }
+  a {
+    flex: 1;
+    padding: 1rem 1.125rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: .5rem;
+    color: inherit;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  a:hover, a:focus-visible { border-color: var(--accent); color: var(--accent); }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>ale-granie</h1>
+  <p id="status" role="status">Wczytuję gry…</p>
+  <ul id="games"></ul>
+  <noscript><p>Włącz JavaScript, żeby zobaczyć listę gier.</p></noscript>
+</main>
+<script>
+  const list = document.getElementById('games');
+  const status = document.getElementById('status');
+
+  async function loadGames() {
+    try {
+      // no-cache: przeglądarka sprawdza, czy games.json się zmienił
+      const response = await fetch('games.json', { cache: 'no-cache' });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const games = await response.json();
+
+      const items = games.map(({ title, url }) => {
+        const link = document.createElement('a');
+        link.href = url;
+        link.textContent = title;
+        const item = document.createElement('li');
+        item.append(link);
+        return item;
+      });
+      list.append(...items);
+      status.hidden = true;
+    } catch (error) {
+      console.error(error);
+      status.textContent = location.protocol === 'file:'
+        ? 'Nie można wczytać games.json z pliku lokalnego. Uruchom serwer (np. python3 -m http.server) i otwórz http://localhost:8000.'
+        : 'Nie udało się wczytać listy gier. Sprawdź, czy games.json istnieje i ma poprawny format.';
+    }
+  }
+
+  loadGames();
+</script>
+</body>
+</html>
